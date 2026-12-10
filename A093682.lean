@@ -1131,3 +1131,4 @@ theorem A093682_exists (m : Nat) : ∃ T : Nat → Nat, Greedy (dm' m) T := ⟨_
 #eval (List.range 10).map fun i => Fp 1 (i+1)
 #eval (List.range 10).map fun i => Fp 2 (i+1)
 #eval (List.range 10).map fun i => Fp 3 (i+1)
+#print axioms A093682_closed_form
