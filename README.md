@@ -16,11 +16,16 @@ This gives the period P conjectured in OEIS, with explicit correction terms.
 ## Files
 - `A093682.lean`: the proof (core Lean only, no Mathlib, no `sorry`)
 - `proof_lean.pdf`: human-readable write-up of the same argument
+- `proof_lean.tex`: LaTeX source of the write-up
 
 ## Verify
-Install Lean via elan, then run the command above inside the repo folder.
+Install Lean via elan, then run this inside the repo folder:
+
+```
+lean A093682.lean
+```
+
 The `lean-toolchain` file pins the Lean version (4.27.0) used for checking.
-    lean A093682.lean      # checked with Lean 4.27.0
 The main theorem is `A093682_closed_form`; it depends only on the standard
 axioms propext, Classical.choice, Quot.sound.
 To check the statement, read the definitions `Greedy`, `dm'`, `Pm`, `Jm`, `Fp`.
