@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\tern}{\operatorname{tern}}
+\newcommand{\nuu}{\nu_2}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\pt}[2]{\langle #1,#2\rangle}   % c U + rho
+\newcommand{\dig}[2]{#1_{#2}}
+
+\title{A proof of the closed form for the array \href{https://oeis.org/A093682}{A093682}\\[2pt]
+\large (greedy 3-AP-free sequences starting $1,\,1+3^{j}$ or $1,\,1+2\cdot 3^{j}$)}
+\author{Vejas \\ \small (developed with the assistance of Claude, Anthropic)
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $m\ge 0$ let $T(m,\cdot)$ be the sequence that starts $1,\ 1+d_m$ with $d_m=(1+[m\ \mathrm{odd}])\,3^{\lfloor m/2\rfloor}$ and continues greedily, avoiding three-term arithmetic progressions (OEIS A093682).
+We prove the closed form conjectured there, in the explicit version
+\[
+T(m,n)=b(n-1)+z+(1-z)\Bigl(d-\tfrac{t-1}{2}+u\,\tfrac{t+1}{2}\Bigr),
+\]
+where $b(N)=\sum_{k=1}^{N}\tfrac{3^{\nu_2(k)}+1}{2}$, $P=2^{\lfloor (m+3)/2\rfloor}$, $j=(n-1)\bmod P$, $t=3^{\nu_2(j)}$, $z=[j=0]$, $u=[j>J]$, and $J=3P/4$ ($m$ odd) or $P/2$ ($m$ even).
+The key observation is that the formula describes the set $A+3^p\B$, where $\B$ is the set of integers whose base-$3$ digits are all $0$ or $1$ and $A$ is a finite set with a very simple digit description; after that, the proof consists of elementary digit arguments.
+\end{abstract}
+
+\section{Statement}
+
+Throughout, $\nuu(k)$ is the exponent of the largest power of $2$ dividing $k\ge1$, with the convention $\nuu(0)=0$ used only for $j=0$ below. For $m\ge 0$ put
+\[
+P=2^{\lfloor (m+3)/2\rfloor},\qquad
+d=(1+(m\bmod 2))\,3^{\lfloor m/2\rfloor},\qquad
+J=\begin{cases}3P/4 & m \text{ odd},\\ P/2 & m\text{ even}.\end{cases}
+\]
+
+\begin{definition}[the sequence]\label{def:T}
+$T(m,1)=1$, $T(m,2)=1+d$, and for $n\ge2$, $T(m,n+1)$ is the least integer $k>T(m,n)$ such that no three of the numbers $T(m,1),\dots,T(m,n),k$ form an arithmetic progression. Since $k$ exceeds all earlier terms, this means exactly
+\[
+k\neq 2y-z\qquad\text{for all } z<y\in\{T(m,1),\dots,T(m,n)\}.
+\]
+\end{definition}
+
+\noindent This is the OEIS definition (the sequence is increasing; compare the displayed rows of A093682).
+
+\begin{definition}[the closed form]\label{def:F}
+Put $b(N)=\sum_{k=1}^{N}\frac{3^{\nuu(k)}+1}{2}$ (so $b(0)=0$). For $n\ge1$ let $j=(n-1)\bmod P$, $v=\nuu(j)$ ($v=0$ if $j=0$), $t=3^v$, $z=[j=0]$, $u=[j>J]$ and
+\[
+F(m,n)=b(n-1)+z+(1-z)\Bigl(d-\tfrac{t-1}{2}+u\,\tfrac{t+1}{2}\Bigr).
+\]
+\end{definition}
+
+\begin{theorem}\label{thm:main}
+$T(m,n)=F(m,n)$ for all $m\ge0$ and $n\ge1$.
+\end{theorem}
+
+\paragraph{Plan.}
+Section~\ref{sec:digits} collects facts about integers with digits in $\{0,1\}$ (the classical Szekeres set).
+Section~\ref{sec:reform} shows that $F(m,\cdot)$ enumerates $1+X$ with $X=A+N\B$ for an explicit finite set $A$.
+Section~\ref{sec:A} proves two properties of $A$ (no progressions modulo $N$; every missing residue is the top of a progression), and Section~\ref{sec:proof} assembles the proof.
+
+\section{Digits \texorpdfstring{$0$}{0} and \texorpdfstring{$1$}{1}}\label{sec:digits}
+
+For an integer $x\ge0$ write $x=\sum_i x_i3^i$ with $x_i\in\{0,1,2\}$. Let
+\[
+\B=\{x\ge0:\ x_i\in\{0,1\}\ \text{for all } i\},\qquad \B_k=\B\cap[0,3^k),\qquad \B_k^*=\B_k\setminus\{0\}.
+\]
+Define $\tern:\N\to\B$ by $\tern\bigl(\sum_i \varepsilon_i2^i\bigr)=\sum_i\varepsilon_i3^i$ ($\varepsilon_i\in\{0,1\}$): read the binary digits in base $3$.
+
+\begin{lemma}[properties of $\tern$]\label{lem:tern}
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\tern$ is a strictly increasing bijection $\N\to\B$, and restricts to a bijection $\{0,\dots,2^p-1\}\to\B_p$. In particular $\max\B_p=\tern(2^p-1)=\frac{3^p-1}{2}$.
+\item $\tern(q2^p+j)=3^p\tern(q)+\tern(j)$ for $0\le j<2^p$.
+\item For $n\ge1$ with $v=\nuu(n)$: $\tern(n)-\tern(n-1)=\frac{3^v+1}{2}$. Hence $b(n)=\tern(n)$ for all $n\ge0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) and (ii) are immediate from the definition (comparing the highest differing binary digit; concatenating binary digits). For (iii), write $n=a2^{v+1}+2^v$, so $n-1=a2^{v+1}+(2^v-1)$. By (ii), $\tern(n)=3^{v+1}\tern(a)+3^v$ and $\tern(n-1)=3^{v+1}\tern(a)+\frac{3^v-1}{2}$, using $\tern(2^v-1)=\frac{3^v-1}2$ from (i). The difference is $3^v-\frac{3^v-1}2=\frac{3^v+1}{2}$. Summing over $1,\dots,n$ gives $b(n)=\tern(n)$.
+\end{proof}
+
+\begin{lemma}[$\B$ has no progressions]\label{lem:B3free}
+(a) If $x,y,z\in\B$ and $x+z=2y$, then $x=y=z$.
+(b) If $\rho,\rho',\sigma\in\B_k$ and $\rho+\rho'\equiv2\sigma \pmod{3^k}$, then $\rho=\rho'=\sigma$.
+\end{lemma}
+\begin{proof}
+(a) The digits of $x+z$ are $x_i+z_i\in\{0,1,2\}$ (no carries), and the digits of $2y$ are $2y_i\in\{0,2\}$. By uniqueness of base-$3$ expansions, $x_i+z_i=2y_i$ for all $i$, which forces $x_i=z_i=y_i$.
+(b) Each element of $\B_k$ is at most $\frac{3^k-1}{2}$, so $0\le\rho+\rho'\le 3^k-1$ and $0\le2\sigma\le3^k-1$. A congruence mod $3^k$ between two numbers in $[0,3^k)$ is an equality; apply (a).
+\end{proof}
+
+\begin{lemma}[digit pair]\label{lem:pair}
+For an integer $h\ge0$ with digits $h_i$ define $h^+,h^-\in\B$ by $h^+_i=[h_i\ge1]$ and $h^-_i=[h_i=1]$. Then:
+\begin{enumerate}[label=(\roman*),nosep]
+\item $2h^+-h^-=h$.
+\item $h^+-h^-=\sum_{h_i=2}3^i\ge0$; hence $h^+>h^-$ iff $h$ has a digit $2$, i.e.\ iff $h\notin\B$.
+\item $h^+\ne0$ iff $h\ge1$; $\ h^-\ne0$ iff $h$ has a digit $1$.
+\item If $h\in\B$ then $h^+=h^-=h$.
+\item If $h$ has only digits $0$ and $2$, then $h^-=0$ and $h^+=h/2\in\B$.
+\item If $h<3^k$ then $h^\pm\in\B_k$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Digitwise, $2[h_i\ge1]-[h_i=1]=h_i$ for $h_i\in\{0,1,2\}$, and $[h_i\ge1]-[h_i=1]=[h_i=2]$. All claims follow.
+\end{proof}
+
+\section{Reformulating the closed form}\label{sec:reform}
+
+Write $k=\lfloor m/2\rfloor$, $U=3^k$, $p=\lfloor(m+3)/2\rfloor$ (so $P=2^p$), and $N=3^p$. Then
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & $p$ & $N$ & $d$ & $J$ & $\tern(J)$\\
+\midrule
+$m=2k$ & $k+1$ & $3U$ & $U$ & $2^k$ & $U$\\
+$m=2k+1$ & $k+2$ & $9U$ & $2U$ & $3\cdot2^k$ & $4U$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(for odd $m$, $J=2^{k+1}+2^k$, so $\tern(J)=3^{k+1}+3^k=4U$). In both cases $1\le J<P$.
+
+\begin{definition}\label{def:A}
+$A=A_m=\{0\}\cup\bigl(d+(\B_p\setminus\{\tern(J)\})\bigr)$ and $X=X_m=A+N\B=\{\alpha+N\beta:\alpha\in A,\ \beta\in\B\}$.
+\end{definition}
+
+\begin{proposition}\label{prop:reform}
+Let $n\ge1$, $n-1=qP+j$ with $0\le j<P$. Then
+\[
+F(m,n)=1+\alpha_j+N\tern(q),\qquad
+\alpha_j=\begin{cases}0&j=0,\\ d+\tern(j-1)&1\le j\le J,\\ d+\tern(j)&J<j<P.\end{cases}
+\]
+Moreover $\alpha_0<\alpha_1<\dots<\alpha_{P-1}$, $\{\alpha_j\}=A$, and $A\subset[0,N)$. Consequently $F(m,1),F(m,2),\dots$ is the increasing enumeration of $1+X$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:tern}, $b(n-1)=\tern(qP+j)=N\tern(q)+\tern(j)$. If $j=0$ then $z=1$ and $F=1+N\tern(q)$. If $j\ge1$ then $z=0$, and with $t=3^{\nuu(j)}$ Lemma~\ref{lem:tern}(iii) gives $\tern(j)-\frac{t-1}2=\tern(j-1)+1$. Hence
+\[
+F=N\tern(q)+1+d+\tern(j-1)+u\tfrac{t+1}{2},
+\]
+and for $u=1$ we have $\tern(j-1)+\frac{t+1}2=\tern(j)$ again by (iii). This is the claimed formula.
+
+\emph{Monotonicity.} $\alpha_0=0<d=\alpha_1$; $\alpha_j$ is increasing on $1\le j\le J$ and on $J<j<P$ since $\tern$ is increasing; and $\alpha_J=d+\tern(J-1)<d+\tern(J+1)=\alpha_{J+1}$ (if $J+1<P$).
+
+\emph{Set equality.} As $j$ runs over $1,\dots,J$ the index $i=j-1$ runs over $0,\dots,J-1$; for $J<j<P$ put $i=j$. So $i$ runs over $\{0,\dots,P-1\}\setminus\{J\}$, and $\tern(i)$ over $\B_p\setminus\{\tern(J)\}$ by Lemma~\ref{lem:tern}(i).
+
+\emph{Range.} $\max A\le d+\frac{N-1}2<N$, because $d<\frac{N+1}{2}$ in both cases ($U<\frac{3U+1}2$ and $2U<\frac{9U+1}{2}$).
+
+\emph{Enumeration.} Since $A\subset[0,N)$, every element of $1+X$ has a unique representation $1+\alpha+N\beta$, and by Lemma~\ref{lem:tern}(i) $\beta=\tern(q)$ is increasing in $q$ with gaps $\ge1$; so blocks $q$ do not interleave, and inside a block the order is that of $\alpha_j$.
+\end{proof}
+
+\begin{lemma}[shape of $A$]\label{lem:shape}
+Write $\pt{c}{\rho}=cU+\rho$ with $\rho\in\B_k$. Then
+\begin{align*}
+m=2k:&\quad A=\{0\}\ \cup\ \pt{1}{\B_k}\ \cup\ \pt{2}{\B_k^*},\qquad N=3U,\ d=U;\\
+m=2k+1:&\quad A=\{0\}\ \cup\ \pt{2}{\B_k}\cup\pt{3}{\B_k}\cup\pt{5}{\B_k}\ \cup\ \pt{6}{\B_k^*},\qquad N=9U,\ d=2U.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Splitting by the digits at positions $\ge k$: $\B_{k+1}=\B_k\cup(U+\B_k)$ and $\B_{k+2}=\B_k\cup(U+\B_k)\cup(3U+\B_k)\cup(4U+\B_k)$.
+Even case: remove $\tern(J)=U$, i.e.\ the element $U+0$, leaving $\B_k\cup(U+\B_k^*)$; add $d=U$ to get $\pt1{\B_k}\cup\pt2{\B_k^*}$.
+Odd case: remove $\tern(J)=4U$, leaving $\B_k\cup(U+\B_k)\cup(3U+\B_k)\cup(4U+\B_k^*)$; add $d=2U$ to get $\pt2{\B_k}\cup\pt3{\B_k}\cup\pt5{\B_k}\cup\pt6{\B_k^*}$.
+\end{proof}
+
+\noindent In both cases $A\subset[0,N)$ and every nonzero element of $A$ is $\ge d$; also $d\in A$. For an element $a=cU+\rho\ne0$ of $A$ the pair $(c,\rho)$ is unique; we also write $0=0\cdot U+0$. The admissible $c$ for a given $\rho\in\B_k$ are:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & $\rho=0$ & $\rho\neq0$\\
+\midrule
+$m$ even & $c\in\{0,1\}$ & $c\in\{1,2\}$\\
+$m$ odd  & $c\in\{0,2,3,5\}$ & $c\in\{2,3,5,6\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Two properties of \texorpdfstring{$A$}{A}}\label{sec:A}
+
+\begin{lemma}[no progressions modulo $N$]\label{lem:modfree}
+If $a,b,c'\in A$ and $a+c'\equiv2b\pmod N$, then $a=b=c'$.
+\end{lemma}
+\begin{proof}
+Write $a=c_1U+\rho_1$, $c'=c_3U+\rho_3$, $b=c_2U+\rho_2$ as above. Reducing mod $U$ gives $\rho_1+\rho_3\equiv2\rho_2\pmod U$, so Lemma~\ref{lem:B3free}(b) yields $\rho_1=\rho_2=\rho_3=:\rho$. Then $(c_1+c_3-2c_2)U\equiv0\pmod N$, i.e.\ $c_1+c_3\equiv2c_2\pmod M$ with $M=N/U\in\{3,9\}$, where all $c_i$ lie in the admissible set for $\rho$.
+
+\emph{Even $m$} ($M=3$): $c_1+c_3\equiv 2c_2$ is equivalent to $c_1+c_2+c_3\equiv0\pmod3$. For three elements of $\{0,1\}$ the sum lies in $[0,3]$, and for three elements of $\{1,2\}$ it lies in $[3,6]$; in both cases the sum is $\equiv0$ only if all three are equal.
+
+\emph{Odd $m$} ($M=9$): For $\rho=0$ the admissible set is $\{0,2,3,5\}$, and $2c_2\bmod 9\in\{0,4,6,1\}$; the sums $c_1+c_3$ with $c_1\ne c_3$ are $2,3,5,5,7,8$, none of which is in $\{0,4,6,1\}$. For $\rho\ne0$ the set is $\{2,3,5,6\}$ and $2c_2\bmod9\in\{4,6,1,3\}$; the sums with $c_1\ne c_3$ are $5,7,8,8,9\equiv0,11\equiv2$, again none in $\{4,6,1,3\}$. So $c_1=c_3$, and then $2c_1\equiv2c_2\pmod 9$ gives $c_1=c_2$.
+\end{proof}
+
+\begin{corollary}[$X$ is $3$-AP-free]\label{cor:Xfree}
+If $x,y,z\in X$ and $x+z=2y$, then $x=y=z$. Also $X\cap(0,d)=\emptyset$ and $0,d\in X$.
+\end{corollary}
+\begin{proof}
+Write $x=\alpha_1+N\beta_1$, etc., with $\alpha_i\in A\subset[0,N)$, $\beta_i\in\B$. Reducing mod $N$ and using Lemma~\ref{lem:modfree}, $\alpha_1=\alpha_2=\alpha_3$. Then $\beta_1+\beta_3=2\beta_2$ and Lemma~\ref{lem:B3free}(a) gives $\beta_1=\beta_2=\beta_3$. Finally $0\in A$, $d\in A$, and all nonzero elements of $A$ are $\ge d$.
+\end{proof}
+
+\begin{lemma}[covering]\label{lem:cover}
+Let $\lambda\in[0,N)\setminus A$, $\lambda=cU+r$ with $0\le r<U$, and let $\rho_y=r^+$, $\rho_z=r^-$ (Lemma~\ref{lem:pair}; both in $\B_k$). Then there are $y_A>z_A$ in $A$ and $t\in\{0,1\}$ with
+\[
+2y_A-z_A=\lambda+tN,\qquad\text{and } t=1\text{ only if }\lambda<d.
+\]
+Explicitly, one may take the following.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.4cm}ccc@{}}
+\toprule
+ & class of $\lambda$ & $y_A$ & $z_A$ & $t$\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{$m$ even}}\\
+E1 & $c=0$, $r\ge1$ & $\pt2{\rho_y}$ & $\pt1{\rho_z}$ & $1$\\
+E2 & $c=1$, $r$ has a digit $2$ & $\pt1{\rho_y}$ & $\pt1{\rho_z}$ & $0$\\
+E3 & $c=2$, $r=0$ & $U$ & $0$ & $0$\\
+E4 & $c=2$, $r$ has digits $2$ and $1$ & $\pt2{\rho_y}$ & $\pt2{\rho_z}$ & $0$\\
+E5 & $c=2$, $r\ne0$, digits only $0,2$ & $\pt1{r/2}$ & $0$ & $0$\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{$m$ odd}}\\
+O1 & $c=0$, $r\ge1$ & $\pt6{\rho_y}$ & $\pt3{\rho_z}$ & $1$\\
+O2 & $c=1$, $r=0$ & $5U$ & $0$ & $1$\\
+O3 & $c=1$, $r\ge1$ & $\pt6{\rho_y}$ & $\pt2{\rho_z}$ & $1$\\
+O4 & $c=4$ & $\pt3{\rho_y}$ & $\pt2{\rho_z}$ & $0$\\
+O5 & $c=7$ & $\pt5{\rho_y}$ & $\pt3{\rho_z}$ & $0$\\
+O6 & $c=8$ & $\pt5{\rho_y}$ & $\pt2{\rho_z}$ & $0$\\
+O7 & $c\in\{2,3,5\}$, $r$ has a digit $2$ & $\pt c{\rho_y}$ & $\pt c{\rho_z}$ & $0$\\
+O8 & $c=6$, $r=0$ & $3U$ & $0$ & $0$\\
+O9 & $c=6$, $r$ has digits $2$ and $1$ & $\pt6{\rho_y}$ & $\pt6{\rho_z}$ & $0$\\
+O10 & $c=6$, $r\ne0$, digits only $0,2$ & $\pt3{r/2}$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+\emph{The classes exhaust the complement of $A$.} By Lemma~\ref{lem:shape}, for $m$ even the elements of $A$ in $[0,3U)$ are: $0$; all $U+\rho$, $\rho\in\B_k$; and $2U+\rho$, $\rho\in\B_k^*$. So $\lambda\notin A$ iff ($c=0$, $r\ge1$) or ($c=1$, $r\notin\B_k$) or ($c=2$, $r=0$ or $r\notin\B_k$); and $r\notin\B_k$ means $r$ has a digit $2$, which splits into ``also a digit $1$'' or ``digits only $0,2$''. This gives E1--E5. For $m$ odd, $A\cap[0,9U)$ consists of $0$, all $cU+\rho$ for $c\in\{2,3,5\}$, and $6U+\rho$ with $\rho\ne0$; so $\lambda\notin A$ iff ($c=0$, $r\ge1$), or $c\in\{1,4,7,8\}$ (any $r$), or $c\in\{2,3,5\}$ and $r\notin\B_k$, or $c=6$ and ($r=0$ or $r\notin\B_k$), which gives O1--O10 (with $c=1$ split into $r=0$ and $r\ge1$).
+
+\emph{Membership in $A$.} The $\rho$'s are in $\B_k$ by Lemma~\ref{lem:pair}(vi). Whenever the table uses $\pt2\cdot$ (even) or $\pt6\cdot$ (odd) with a prescribed $\rho\ne0$ we check $\rho\ne0$: in E1, O1, O3 we have $r\ge1$, so $\rho_y\ne0$ by Lemma~\ref{lem:pair}(iii); in E4, O9, $r$ has a digit $1$, so $\rho_z\ne0$, and $\rho_y\ge\rho_z$. In E5, O10, $r/2\in\B_k$ by Lemma~\ref{lem:pair}(v). The remaining rows use $c\in\{1\}$ (even) or $c\in\{2,3,5\}$ (odd), for which every $\rho\in\B_k$ is allowed, or the elements $0,d,5U,3U,U$.
+
+\emph{Order.} In each row either $c_y>c_z$ (then $y_A>z_A$ since $\rho<U$), or $c_y=c_z$ with $\rho_y>\rho_z$ (rows E2, E4, O7, O9: $r$ has a digit $2$, Lemma~\ref{lem:pair}(ii)), or $z_A=0<y_A$.
+
+\emph{Arithmetic.} Using $2\rho_y-\rho_z=r$:
+E1: $2(2U+\rho_y)-(U+\rho_z)=3U+r=\lambda+N$. E2: $U+r=\lambda$. E3: $2U=\lambda$. E4: $2U+r=\lambda$. E5: $2U+r=\lambda$.
+O1: $12U-3U+r=9U+r=\lambda+N$. O2: $10U=U+9U=\lambda+N$. O3: $12U-2U+r=10U+r=\lambda+N$. O4: $6U-2U+r=4U+r$. O5: $10U-3U+r=7U+r$. O6: $10U-2U+r=8U+r$. O7: $cU+r$. O8: $6U$. O9: $6U+r$. O10: $6U+r$.
+
+\emph{$t=1$ only if $\lambda<d$.} The rows with $t=1$ are E1 ($\lambda<U=d$), O1 ($\lambda=r<U<d$), O2 and O3 ($\lambda<2U=d$).
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+By Proposition~\ref{prop:reform}, $F(m,\cdot)$ is the increasing enumeration of $1+X$. Put $S=X$ and write $s_1<s_2<\cdots$ for its elements; so $s_1=0$, $s_2=d$ (Corollary~\ref{cor:Xfree}), and the claim is that $x_n:=T(m,n)-1$ equals $s_n$ for all $n$. (The greedy rule of Definition~\ref{def:T} is translation invariant, so we may subtract $1$.)
+
+\begin{lemma}[every integer above $d$ outside $X$ is covered]\label{lem:Xcover}
+If $x>d$ and $x\notin X$, then $x=2y-z$ for some $z<y$ in $X$ (hence $z<y<x$).
+\end{lemma}
+\begin{proof}
+Write $x=\lambda+N\Gamma$ with $0\le\lambda<N$. Since $A\subset[0,N)$, $x\in X$ iff ($\lambda\in A$ and $\Gamma\in\B$).
+
+\emph{Case $\lambda\in A$.} Then $\Gamma\notin\B$. Put $y=\lambda+N\Gamma^+$ and $z=\lambda+N\Gamma^-$; both lie in $X$ since $\Gamma^\pm\in\B$. By Lemma~\ref{lem:pair}, $2y-z=\lambda+N\Gamma=x$ and $y-z=N(\Gamma^+-\Gamma^-)>0$.
+
+\emph{Case $\lambda\notin A$.} Take $(y_A,z_A,t)$ from Lemma~\ref{lem:cover}. We claim $x_0:=\Gamma-t\ge0$: this is clear for $t=0$; if $t=1$ then $\lambda<d<x$, which forces $\Gamma\ge1$. Put $y=y_A+Nx_0^+$ and $z=z_A+Nx_0^-$. These are in $X$, and
+\[
+2y-z=2y_A-z_A+Nx_0=\lambda+tN+N(\Gamma-t)=x,\qquad y-z=(y_A-z_A)+N(x_0^+-x_0^-)>0,
+\]
+because $y_A>z_A$ and $x_0^+\ge x_0^-$ (Lemma~\ref{lem:pair}(ii)).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We show $x_n=s_n$ by induction on $n$. For $n=1,2$: $x_1=0=s_1$ and $x_2=d=s_2$ by definition and Corollary~\ref{cor:Xfree}. Assume $x_i=s_i$ for $i\le n$ ($n\ge2$), and let $s_{n+1}$ be the next element of $X$.
+
+\emph{$s_{n+1}$ is admissible.} If $s_{n+1}=2y-z$ with $z<y\in\{x_1,\dots,x_n\}\subset X$, then $z,y,s_{n+1}$ would be a nontrivial three-term progression in $X$, contradicting Corollary~\ref{cor:Xfree}.
+
+\emph{Nothing between is admissible.} Let $x_n<k<s_{n+1}$. Then $k>d$ and $k\notin X$, so by Lemma~\ref{lem:Xcover}, $k=2y-z$ with $z<y<k$ in $X$. As every element of $X$ below $s_{n+1}$ is among $s_1,\dots,s_n=x_1,\dots,x_n$, the pair $z<y$ lies in $\{x_1,\dots,x_n\}$, so $k$ is excluded by the greedy rule.
+
+Hence $x_{n+1}=s_{n+1}$. Therefore $T(m,n)=1+s_n=F(m,n)$ for all $n\ge1$.
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}[Structure]
+The proof shows more: $T(m,\cdot)-1$ enumerates $A_m+3^p\B$ where $\B$ is the set of integers with ternary digits in $\{0,1\}$ and $A_m$ is the explicit set of Lemma~\ref{lem:shape}. For $m=0$ this is Szekeres' sequence (A003278): $A_0=\{0,1\}$, $p=1$.
+\end{remark}
+
+\begin{remark}[Relation to the literature]
+The Stanley sequences $S(0,3^n)$ and $S(0,2\cdot3^n)$, i.e.\ $T(m,\cdot)-1$, were studied by Odlyzko and Stanley (\emph{Some curious sequences constructed with the greedy algorithm}, Bell Laboratories, 1978); see also Rolnick, \emph{On the classification of Stanley sequences} (arXiv:1408.1940), for closed-form descriptions. The statement $S(A)=A+N\cdot S(0)$ for a ``modular set'' $A$ modulo $N$ is Theorem~2.4 of Moy and Rolnick, \emph{Novel structures in Stanley sequences} (arXiv:1502.06013). The argument above is a direct, self-contained instance of this mechanism for the sets $A_m$, with the covering step done by explicit digit constructions (Lemma~\ref{lem:cover}). No claim of priority for the underlying structure is made; the contribution is the explicit formula for the array A093682 with a complete elementary proof.
+\end{remark}
+
+\begin{remark}[Computer checks]
+For $m=0,\dots,14$ and $n\le1500$ the greedy sequence agrees with $F(m,n)$. Moreover, for $m=0,\dots,11$ every lemma above (the explicit form of $A_m$, Lemma~\ref{lem:modfree}, and the covering table of Lemma~\ref{lem:cover} applied to every integer $x\in(d,\min(40N,6\cdot10^5))$ outside $X$) was checked by a script. These checks are not part of the proof.
+\end{remark}
+
+\begin{remark}[Formal verification]
+Theorem~\ref{thm:main} has been formalized and checked in Lean 4 (core library only, no \texttt{sorry}); see \url{https://github.com/Vejas04/oeis-A093682-lean}, DOI \href{https://doi.org/10.5281/zenodo.25027969}{10.5281/zenodo.25027969}.
+\end{remark}
+
+\end{document}
