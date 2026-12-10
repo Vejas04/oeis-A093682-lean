@@ -1,4 +1,5 @@
 # A093682: a machine-checked proof of the closed form
+DOI: [10.5281/zenodo.25027969](https://doi.org/10.5281/zenodo.25027969)
 
 Lean 4 proof of the closed form for OEIS A093682 (greedy 3-AP-free sequences
 starting 1, 1+3^j or 1, 1+2·3^j), which the OEIS entry lists as unproved.
