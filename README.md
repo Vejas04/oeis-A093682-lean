@@ -17,6 +17,8 @@ This gives the period P conjectured in OEIS, with explicit correction terms.
 - `proof_lean.pdf`: human-readable write-up of the same argument
 
 ## Verify
+Install Lean via elan, then run the command above inside the repo folder.
+The `lean-toolchain` file pins the Lean version (4.27.0) used for checking.
     lean A093682.lean      # checked with Lean 4.27.0
 The main theorem is `A093682_closed_form`; it depends only on the standard
 axioms propext, Classical.choice, Quot.sound.
@@ -32,3 +34,6 @@ Odlyzko–Stanley (1978) described S(0,3^n) and S(0,2·3^n); see also Rolnick,
 "On the classification of Stanley sequences" (arXiv:1408.1940) and Moy–Rolnick,
 "Novel structures in Stanley sequences" (arXiv:1502.06013, Thm 2.4).
 I make no claim of priority for the underlying structure.
+
+## License
+MIT (code and write-up).
